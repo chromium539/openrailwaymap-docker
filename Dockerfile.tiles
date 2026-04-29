@@ -1,0 +1,42 @@
+FROM debian:12-slim
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install --no-install-recommends -y \
+    apache2 \
+    libapache2-mod-tile \
+    renderd \
+    mapnik-utils \
+    nodejs \
+    npm \
+    python3 \
+    python3-yaml \
+    postgresql-client \
+    fonts-hanazono \
+    fonts-noto-cjk \
+    fonts-noto-hinted \
+    fonts-noto-unhinted \
+    fonts-unifont \
+    ca-certificates \
+    findutils \
+    make \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g carto
+
+COPY . /opt/OpenRailwayMap-CartoCSS
+WORKDIR /opt/OpenRailwayMap-CartoCSS
+
+# Builds standard.xml, maxspeed.xml, signals.xml, etc. from *.mml.
+RUN make
+
+COPY docker/renderd.conf.template /etc/renderd.conf.template
+COPY docker/apache-tiles.conf /etc/apache2/sites-available/000-default.conf
+COPY docker/start-tileserver.sh /usr/local/bin/start-tileserver
+
+RUN chmod +x /usr/local/bin/start-tileserver \
+ && a2enmod tile headers
+
+EXPOSE 80
+
+CMD ["/usr/local/bin/start-tileserver"]

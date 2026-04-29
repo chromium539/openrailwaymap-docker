@@ -49,7 +49,7 @@ The detailed instructions cover the setup on Linux and might work on OS X. Windo
 * Osm2pgsql
 * optional: Osmium Tool
 * Carto
-* development only: Kosmtik or Nik4
+* development only: Nik4
 
 Build dependencies required for using the Makefile:
 
@@ -136,10 +136,8 @@ If you update your database, you have to refresh the materialized view of the tr
 
 ### Install Carto
 
-This step is required for
-
-* production setups
-* development setups using Nik4
+This step is required for non-Docker production setups and development setups
+using Nik4.
 
 The map style is written in CartoCSS which will be transpiled to Mapnik XML using the [Carto](https://github.com/mapbox/carto) tool. You can either install it from the package repositories of your distribution (called `nodejs-carto` or `node-carto`) or – without root permissions – using `npm install carto` in a directory of your choice.
 
@@ -153,23 +151,6 @@ carto signals.mml > signals.xml
 
 The resulting XML files are read by the Mapnik library – either using tools such as Nik4 or tile server software such as Rendered or Tirex.
 
-If you use Kosmtik for development, you will not have to call Carto yourself, Kosmtik does this for you, it requires Carto as dependency.
-
-
-### Development Setup only: Install Kosmtik
-
-Kosmtik is a simple map viewer running locally and rendering tiles live on demand. It comes with a simple web map viewer. You can install it using `npm install kosmtik` in a directory of your choice.
-
-To start Kosmtik call
-
-```sh
-node_modules/kosmtik/index.js serve path_to_openrailwymap_styles/project.mml
-```
-
-Change the name of the .mml file if you want to work on a style other than the infrastructure style.
-
-You can now view the map in your browser at [http://127.0.0.1:6789/](http://127.0.0.1:6789/). If you save changes to the .mml or .mss files, Kosmtik will rebuild the Mapnik XML style and re-render the map tiles.
-
 
 ### Makefile setup
 
@@ -180,7 +161,7 @@ Debian-like systems: `apt install python3 python3-yaml`
 
 ### Development Setup only: Install Nik4
 
-If you get strange exceptions thrown during installing Kosmtik, using Nik4 to render map images on demand is an alternative. Nik4 is a Python programme making use of the Mapnik's Python bindings. You can install Nik4 either from the package repository of your distribution (often called `nik4` or `python-nik4`) or using `pip install nik4`.
+Nik4 is a Python programme making use of the Mapnik's Python bindings. You can install Nik4 either from the package repository of your distribution (often called `nik4` or `python-nik4`) or using `pip install nik4`.
 
 If you choose this path, you have to install Carto as well (see above).
 
@@ -192,12 +173,5 @@ Your development work flow would be the following:
 
 ## Docker
 
-Use the Docker setup to get a development environment up and running quickly.
-
-This setup only requires Docker and Docker Compose to be installed, but and requires no other dependencies. This setup should also work on Windows systems (the containers will run in a virtual machine).
-
-- Run `docker compose up db` to start the Postgres database.
-- Download a file with the OSM data, and name it `data.osm.pbf`. Run `docker compose up import` which will import the data, run the post-import database setup. This step also creates a file `.env` with environment variables that you can use to tune the import.
-- Run `docker compose up kosmtik` to start Kosmtik and view the map style. Edit the `command` argument in `docker-compose.yml` in order to render a different style (default `standard.mml`).
-
-Go to http://127.0.0.1:6789 to view the OpenRailwayMap. Make changes to the OpenRailwayMap style or assets, and Kosmtik will auto-reload the changes.
+For hosting raster tiles with Apache, mod_tile, renderd, and the
+`standard-dark` style, use `compose.yaml` and follow [HOSTING.md](HOSTING.md).

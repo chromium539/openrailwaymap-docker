@@ -1,0 +1,55 @@
+services:
+  db:
+    image: orm-db
+    build:
+      context: .
+      dockerfile: Dockerfile.db
+    restart: unless-stopped
+    shm_size: 1g
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: gis
+      PG_WORK_MEM: ${PG_WORK_MEM:-256MB}
+      PG_MAINTENANCE_WORK_MEM: ${PG_MAINTENANCE_WORK_MEM:-1GB}
+    volumes:
+      - orm-postgres:/var/lib/postgresql/data
+
+  import:
+    image: orm-import
+    build:
+      context: .
+      dockerfile: Dockerfile.import
+    depends_on:
+      - db
+    volumes:
+      - .:/openrailwaymap
+      - ./data:/data
+      - orm-tile-cache:/var/cache/renderd/tiles
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      OSM2PGSQL_DATAFILE: /data/data.osm.pbf
+      OSM2PGSQL_CACHE: ${OSM2PGSQL_CACHE:-2048}
+      OSM2PGSQL_NUMPROC: ${OSM2PGSQL_NUMPROC:-4}
+
+  tiles:
+    image: orm-raster-tiles
+    build:
+      context: .
+      dockerfile: Dockerfile.tiles
+    depends_on:
+      - db
+    restart: unless-stopped
+    ports:
+      - "${TILE_PORT:-8080}:80"
+    volumes:
+      - orm-tile-cache:/var/cache/renderd/tiles
+      - .:/opt/OpenRailwayMap-CartoCSS:ro
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGDATABASE: gis
+
+volumes:
+  orm-postgres:
+  orm-tile-cache:

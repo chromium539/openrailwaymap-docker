@@ -1,0 +1,9 @@
+data/
+*.osm.pbf
+*.xml
+*.d
+.env
+tmp
+.git/
+.codex
+node_modules/

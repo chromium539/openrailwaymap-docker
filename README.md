@@ -3,6 +3,18 @@
 This is a port of the OpenRailwayMap Infrastructure map style from
 MapCSS to CartoCSS to be able to use Mapnik to render maps.
 
+This fork also contains a dark infrastructure variant, exposed by the Docker
+tile server as `standard-dark`.
+
+## Docker Tile Server
+
+For hosting with Docker Compose, see [HOSTING.md](HOSTING.md).
+
+The hosted tile endpoints are:
+
+* `/standard/{z}/{x}/{y}.png`
+* `/standard-dark/{z}/{x}/{y}.png`
+
 ## Differences to the MapCSS Style
 
 There are a couple of smaller and larger differences to the MapCSS style:
@@ -17,6 +29,8 @@ There are a couple of smaller and larger differences to the MapCSS style:
 * Icons (radio towers, level crossings) have a higher priority than most labels.
 * The map style uses the Noto Sans font.
 * Railway lines have a white halo to improve visibility on colourful background maps.
+* The dark variant uses black casings and adjusted text/symbol styling for dark
+  basemaps.
 
 ## Setup Notes
 

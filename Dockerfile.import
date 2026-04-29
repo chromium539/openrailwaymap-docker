@@ -14,13 +14,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-yaml \
         python3-requests \
         unzip \
+        make \
+        nodejs \
+        npm \
         postgresql-client \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
 
+RUN npm install -g carto
+
 ADD setup/openstreetmap-carto.style setup
+COPY docker/import-data.sh /usr/local/bin/import-data
+RUN chmod +x /usr/local/bin/import-data
 
 RUN mkdir -p /openrailwaymap
 WORKDIR /openrailwaymap
 
-CMD ["sh", "docker-startup.sh", "import"]
+CMD ["/usr/local/bin/import-data"]

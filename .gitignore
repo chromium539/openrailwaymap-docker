@@ -1,13 +1,9 @@
 *.swp
 data/
-standard.xml
-maxspeed.xml
-signals.xml
-electrification.xml
-gauge.xml
+*.xml
 *.mapcss
 *.d
 tmp
-.kosmtik-config.yml
 .env
+.codex
 *.osm.pbf
